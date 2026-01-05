@@ -1,6 +1,6 @@
 import os
 import json
-from src.ocr import ocr_pytesseract_pdf, ocr_nanonet_pdf
+from src.ocr import ocr_pytesseract_pdf, ocr_nanonet_pdf, ocr_azuredoc_pdf, ocr_pytesseract_tiff, ocr_azuredoc_tiff
 from src.heuristics import run_heuristics
 from src.ai_analysis import analyze_with_ai
 from src.test import test
@@ -14,17 +14,28 @@ def main():
     for file in os.listdir(INPUT_FOLDER):
         if file.lower().endswith(".pdf"):
             try:
-                result = ocr_pytesseract_pdf(os.path.join(INPUT_FOLDER, file))
+                # result = ocr_pytesseract_pdf(os.path.join(INPUT_FOLDER, file))
                 # result = ocr_nanonet_pdf(os.path.join(INPUT_FOLDER, file))
+                result = ocr_azuredoc_pdf(os.path.join(INPUT_FOLDER, file))
+                # result = ocr_pytesseract_tiff(os.path.join(INPUT_FOLDER, file))
                 documents.append(result)
             except Exception as e:
                 errors.append({
                     "file": file,
                     "error": str(e)
                 })
-
-    heuristics = run_heuristics(documents)
-    ai_result = analyze_with_ai(documents, heuristics)
+        if file.lower().endswith(".tiff") or file.lower().endswith(".tif"):
+            try:
+                # result = ocr_pytesseract_tiff(os.path.join(INPUT_FOLDER, file))
+                result = ocr_azuredoc_tiff(os.path.join(INPUT_FOLDER, file))
+                documents.append(result)
+            except Exception as e:
+                errors.append({
+                    "file": file,
+                    "error": str(e)
+                })
+    # heuristics = run_heuristics(documents)
+    # ai_result = analyze_with_ai(documents, heuristics)
 
     output = {
         "files_processed": [
@@ -34,8 +45,8 @@ def main():
             }
             for d in documents if "pages" in d
         ],
-        "heuristic_checks": heuristics,
-        "ai_result": ai_result,
+        # "heuristic_checks": heuristics,
+        # "ai_result": ai_result,
         "errors": errors
     }
 
